@@ -2,33 +2,6 @@
 
 This README follows the seven parts of the assignment and serves as the basis for the project report. It describes the implemented model, the ETL process and the measured analytical results. The persistent warehouse is [data/warehouse/warehouse.db](data/warehouse/warehouse.db); its physical schema is defined in [warehouse_schema.sql](sql/warehouse_schema.sql).
 
-> [!NOTE]
-> **Team status (updated 28/11/2026).** This note tracks work in progress for the group. Remove it before delivery.
->
-> **Professor's suggested improvements and who is doing them**
->
-> | # | Suggestion | Owner | Status |
-> | --- | --- | --- | --- |
-> | 1 | Review the slides on the bridge table | Germán | Assigned |
-> | 2 | Add the missing star schema for the required aggregation | Lucas | **Done, on `main`** (`f2051d3`) |
-> | 3 | Enrich the dataset (directors, writers, cast, episodes) | Germán | In progress on branch `enriquecer-modelo`, not yet merged |
-> | 4 | Remove the redundant TV-series fact table | Lucas | **Done, on `main`** (`f2051d3`) |
->
-> **What changed in `f2051d3` (tasks 2 and 4)**
->
-> - `fact_series_year_snapshot` is **removed**, together with its triggers. Each series is now stored once, in `fact_title_release`, with two new columns: `series_end_status` (`known` / `unknown` / `invalid`, NULL for non-series) and `end_year`. Queries 2 and 6, figure 2 and `series_counts_by_genres` evaluate intervals from these columns. On the same input files, queries 1–10 give **exactly the same results** as before the change; this was checked by running the old and the new pipeline side by side.
-> - **New star `fact_catalog_year_snapshot`**: an aggregate periodic snapshot (year x title type x genre combination x audience, all title types). Its measures are `new_title_count` (additive flow) and `cumulative_title_count` (year-end stock, semi-additive: sum across categories within one year, never across years). It is the model's aggregate fact with a semi-additive measure, as the assignment requires. It has a new **query 16** and a new **figure 9**.
-> - Schema `user_version` is now **5**; ETL snapshot semantics version is **3**. A warehouse built with older code is rejected: rebuild it with the commands in section 4.4.
-> - Sections 1–4, the Mermaid diagram, `docs/Report_Guidelines.md` and the tests (now 28) are updated.
->
-> **Status (29/11)**
->
-> - `enriquecer-modelo` has been merged with `main`; the schema `user_version` is now **6** and the full pipeline has been run on the IMDb files downloaded on **27/11/2026** (basics, ratings, crew, names, episode and principals). The current analysis uses the 30/11/2026 download.
-> - `docs/Data_Analysis.md`, `data/runtime_diagnostics.json` and the runtime figures of section 5.2 were regenerated with the 27/11 download. `media/dimensional_model.svg/.pdf` still need Graphviz (`python -m scripts.model_diagram`) to include the new tables.
-> - Ask the professor whether the catalogue snapshot is the aggregation intended in suggestion 2. A similar year-end catalogue fact existed before `73866ba`.
->
-> **Running the pipeline:** the full rebuild (ETL, load and queries) takes about 20 minutes. `scripts/paths.py` expects `data/raw/title.basics.tsv` to be a file. If decompression created a folder with that name, pass `--source data/raw/title.basics.tsv/title.basics.tsv`.
-
 1. [Subject description. Assignment requirements.](#1-subject-description-assignment-requirements)
 2. [Planning: dimensional bus matrix, dimensions and facts dictionary.](#2-planning-dimensional-bus-matrix-dimensions-and-facts-dictionary)
 3. [Dimensional data model explained.](#3-dimensional-data-model-explained)
@@ -649,7 +622,7 @@ Dimensional modelling does not eliminate analytical mistakes. Joining facts at i
 
 ### 6.4. Source limitations and analytical validity
 
-Only 15.11% of eligible titles have ratings, and the large differences in coverage show that the rated subset is not interchangeable with the full catalogue. Minimum vote thresholds change the analysed population rather than curing that selection problem. Rating and genre comparisons remain descriptive.
+Only 15.09% of eligible titles have ratings, and the large differences in coverage show that the rated subset is not interchangeable with the full catalogue. Minimum vote thresholds change the analysed population rather than curing that selection problem. Rating and genre comparisons remain descriptive.
 
 Missing end years leave series status indeterminate, while even known intervals cannot reveal hiatuses or prove annual activity. Runtime completeness differs by title type, and a positive duration is not sufficient to guarantee a comparable meaning across formats. The current year and decade are incomplete, and title counts reflect IMDb coverage as well as the phenomena being studied.
 
