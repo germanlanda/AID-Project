@@ -1,5 +1,7 @@
 # IMDb Data Warehouse
 
+[![Tests](https://github.com/germanlanda/AID-Project/actions/workflows/tests.yml/badge.svg)](https://github.com/germanlanda/AID-Project/actions/workflows/tests.yml)
+
 A dimensional data warehouse built from the public IMDb datasets with **Python and SQL**. It loads **11.5 million titles** and **44.7 million credits** into a validated SQLite database and answers 16 analytical queries about releases, ratings, genres, directors and series.
 
 ![Mean and median runtime by decade](media/1_runtime_evolution.png)
@@ -12,7 +14,7 @@ A dimensional data warehouse built from the public IMDb datasets with **Python a
 - **Many-to-many relationships** solved with bridge tables: title to genre, and title to person and role.
 - **Low-memory ETL**: large files are read in streaming passes, including a source file with 103 million rows.
 - **Safe publication**: data is loaded into a temporary database, validated, and only then replaces the previous one.
-- **49 automated tests** covering transformations, constraints, queries and failure recovery.
+- **49 automated tests** covering transformations, constraints, queries and failure recovery, run by GitHub Actions on every change.
 
 | Loaded data | Rows |
 | --- | ---: |
